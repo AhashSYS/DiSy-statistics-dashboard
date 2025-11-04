@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiSy Analytics</title>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="/static/js/dashboard.js?v=6"></script>
+    <link rel="stylesheet" href="/static/css/dashboard.css?v=3">
+</head>
+
+<body>
+
+    <main x-data="dashboardApp()" x-init="init()">
+        <section class="search-section">
+            <h2>Zoeken</h2>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Zoek naar klanten..." x-model="searchTerm" @input="onSearchInput()">
+                <button @click="clearSearch()" class="clear-search-btn" x-show="searchTerm.length > 0">
+                    Wissen
+                </button>
+            </div>
+            <div x-show="filters.klant" class="search-status">
+                <small>Gefilterd op: "<span x-text="filters.klant"></span>" - <span x-text="pagination.total"></span> resultaten</small>
+            </div>
+        </section>
+
+        <section class="table-section">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="sortable" @click="sortBy('Klant')">
+                            Klantnaam
+                            <span class="sort-arrows">
+                                <span class="sort-arrow up" :class="{ active: sorting.field === 'Klant' && sorting.direction === 'asc' }">^</span>
+                                <span class="sort-arrow down" :class="{ active: sorting.field === 'Klant' && sorting.direction === 'desc' }">v</span>
+                            </span>
+                        </th>
+                        <th class="sortable" @click="sortBy('DatabaseVersie')">
+                            Database Versie
+                            <span class="sort-arrows">
+                                <span class="sort-arrow up" :class="{ active: sorting.field === 'DatabaseVersie' && sorting.direction === 'asc' }">^</span>
+                                <span class="sort-arrow down" :class="{ active: sorting.field === 'DatabaseVersie' && sorting.direction === 'desc' }">v</span>
+                            </span>
+                        </th>
+                        <th class="sortable" @click="sortBy('FrontendVersie')">
+                            Frontend Versie
+                            <span class="sort-arrows">
+                                <span class="sort-arrow up" :class="{ active: sorting.field === 'FrontendVersie' && sorting.direction === 'asc' }">^</span>
+                                <span class="sort-arrow down" :class="{ active: sorting.field === 'FrontendVersie' && sorting.direction === 'desc' }">v</span>
+                            </span>
+                        </th>
+                        <th class="sortable" @click="sortBy('Statistics_datum_en_tijd')">
+                            Laatst Bijgewerkt
+                            <span class="sort-arrows">
+                                <span class="sort-arrow up" :class="{ active: sorting.field === 'Statistics_datum_en_tijd' && sorting.direction === 'asc' }">^</span>
+                                <span class="sort-arrow down" :class="{ active: sorting.field === 'Statistics_datum_en_tijd' && sorting.direction === 'desc' }">v</span>
+                            </span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="stat in statistics" :key="stat.statistics_id">
+                        <tr class="clickable-row">
+                            <td>
+                                <a :href="'/client?id=' + stat.statistics_id" class="client-detail-link" :title="'Klik om details te bekijken van ' + (stat.Klant || 'N/A')">
+                                    <span class="client-name" x-text="stat.Klant || 'N/A'"></span>
+                                </a>
+                            </td>
+                            <td>
+                                <a :href="'/client?id=' + stat.statistics_id" class="client-detail-link">
+                                    <span class="database-version" x-text="'v' + (stat.DatabaseVersie || 'N/A')"></span>
+                                </a>
+                            </td>
+                            <td>
+                                <a :href="'/client?id=' + stat.statistics_id" class="client-detail-link">
+                                    <span class="frontend-version" x-text="'v' + (stat.FrontendVersie || 'N/A')"></span>
+                                </a>
+                            </td>
+                            <td>
+                                <a :href="'/client?id=' + stat.statistics_id" class="client-detail-link">
+                                    <span class="last-updated" x-text="formatDateTime(stat.Statistics_datum_en_tijd)"></span>
+                                </a>
+                            </td>
+                        </tr>
+                    </template>
+                    <tr x-show="statistics.length === 0">
+                        <td colspan="5" class="empty">
+                            <h3>Geen data beschikbaar</h3>
+                            <p>Controleer de database verbinding of ververs de pagina.</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <nav class="pagination">
+                <button @click="previousPage()" :disabled="pagination.page <= 1">Vorige</button>
+                <span>Pagina <span x-text="pagination.page"></span> van <span x-text="pagination.pages"></span></span>
+                <button @click="nextPage()" :disabled="pagination.page >= pagination.pages">Volgende</button>
+            </nav>
+        </section>
+    </main>
+
+</body>
+</html>

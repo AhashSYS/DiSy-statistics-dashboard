@@ -1,0 +1,196 @@
+/* Dashboard styling */
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    font-size: 14px;
+}
+
+h1, h2 {
+    margin: 15px 0;
+    font-size: 20px;
+}
+
+.search-section {
+    margin-bottom: 25px;
+}
+
+.search-container {
+    margin: 15px 0;
+}
+
+.search-input {
+    font-size: 14px;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 300px;
+}
+
+.clear-search-btn {
+    font-size: 13px;
+    padding: 8px 12px;
+    margin-left: 10px;
+    background: #f5f5f5;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.clear-search-btn:hover {
+    background: #e5e5e5;
+}
+
+.search-status {
+    font-size: 12px;
+    margin-top: 10px;
+    color: #666;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid black;
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+th {
+    font-weight: bold;
+    background-color: #f8f8f8;
+    position: relative;
+}
+
+.sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.sortable:hover {
+    background-color: #e8e8e8;
+}
+
+.sort-arrows {
+    float: right;
+    margin-left: 10px;
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    line-height: 1;
+}
+
+.sort-arrow {
+    color: #ccc;
+    height: 8px;
+    display: block;
+}
+
+.sort-arrow.active {
+    color: #333;
+    font-weight: bold;
+}
+
+.sort-arrow.up {
+    margin-bottom: 1px;
+}
+
+tr:nth-child(even) {
+    background-color: #f0f0f0;
+}
+
+.clickable-row {
+    cursor: pointer;
+}
+
+.clickable-row:hover {
+    background-color: #e0e0e0;
+}
+
+/* Styling voor client detail links */
+.client-detail-link {
+    text-decoration: none;
+    color: #000;
+    display: block;
+    padding: 8px 12px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.client-detail-link:hover {
+    color: #000 !important;
+    text-decoration: none;
+}
+
+.client-detail-link:visited {
+    color: #000 !important;
+}
+
+.client-detail-link:active {
+    color: #000 !important;
+}
+
+.client-detail-link:link {
+    color: #000 !important;
+}
+
+.client-detail-link:focus {
+    outline: 2px solid #007acc;
+    outline-offset: -2px;
+    color: #000 !important;
+}
+
+/* Zorg ervoor dat de tabel cellen geen padding hebben */
+td {
+    padding: 0;
+}
+
+.pagination {
+    margin-top: 20px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.pagination button {
+    font-size: 13px;
+    padding: 6px 12px;
+    margin: 0 5px;
+    background: #f5f5f5;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #333;
+}
+
+.pagination button:hover:not(:disabled) {
+    background: #e5e5e5;
+    color: #333;
+}
+
+.pagination button:disabled {
+    background: #ddd;
+    cursor: not-allowed;
+    color: #888;
+}
+
+.empty {
+    text-align: center;
+    font-size: 13px;
+    padding: 40px 20px;
+}
+
+.empty h3 {
+    font-size: 16px;
+    margin: 10px 0;
+    color: #666;
+}
+
+.empty p {
+    font-size: 12px;
+    margin: 8px 0;
+    color: #888;
+}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiSy Analytics - Details</title>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="/static/js/detail.js"></script>
+    <link rel="stylesheet" href="/static/css/detail.css?v=2">
+</head>
+
+<body>
+    
+    <div x-data="clientDetailApp()" x-init="init()">
+        <div x-show="client">
+            <a href="/" style="margin-bottom: 15px; display: inline-block;">← Terug naar dashboard</a>
+            <h1 x-text="client?.Klant || 'Onbekende Client'"></h1>
+            <p style="margin: 5px 0 15px 0; color: #666; font-size: 12px;" x-text="'Laatste update: ' + formatDateTime(client?.Statistics_datum_en_tijd)"></p>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Eigenschap</th>
+                            <th>Waarde</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Client ID</td><td x-text="client?.statistics_id"></td></tr>
+                        <tr><td>Klantnaam</td><td x-text="client?.Klant || 'N/A'"></td></tr>
+                        <tr><td>IP Adres</td><td x-text="client?.IPAddress || 'N/A'"></td></tr>
+                        <tr><td>Datum & Tijd</td><td x-text="formatDateTime(client?.Statistics_datum_en_tijd)"></td></tr>
+                        <tr><td>Database Versie</td><td x-text="'v' + (client?.DatabaseVersie || 'N/A')"></td></tr>
+                        <tr><td>Frontend Versie</td><td x-text="'v' + (client?.FrontendVersie || 'N/A')"></td></tr>
+                        <tr><td>Access Versie</td><td x-text="client?.AccessVersion || 'N/A'"></td></tr>
+                        <tr><td>Windows Versie</td><td x-text="client?.WindowsVersionDescription || 'N/A'"></td></tr>
+                        <tr><td>Server Versie</td><td x-text="client?.SQLServerVersion || 'N/A'"></td></tr>
+                        <tr><td>Aantal Gebruikers</td><td x-text="client?.UserCount || 'N/A'"></td></tr>
+                        <tr><td>Backend Type</td><td x-text="client?.BackendType || 'N/A'"></td></tr>
+                        <tr><td>Artsen Met Recente Behandeling</td><td x-text="client?.aantalArtsenMetRecenteBehandeling || 'N/A'"></td></tr>
+                        <tr><td>Medewerker Arts Count</td><td x-text="client?.MedewerkerArtsCount || 'N/A'"></td></tr>
+                        <tr><td>Medewerker Geen Arts Count</td><td x-text="client?.MedewerkerGeenArtsCount || 'N/A'"></td></tr>
+                        <tr><td>Specialisme Count</td><td x-text="client?.SpecialismeCount || 0"></td></tr>
+                        <tr><td>Verwijzing Count (365 dagen)</td><td x-text="client?.VerwijzingCount365 || 0"></td></tr>
+                        <tr><td>Agenda Tonen</td><td x-text="getBooleanText(client?.AgendaTonen)"></td></tr>
+                        <tr><td>Agenda Nieuwe Stijl</td><td x-text="getBooleanText(client?.AgendaNieuweStijl)"></td></tr>
+                        <tr><td>Afspraakstadium Tonen</td><td x-text="getBooleanText(client?.AgendaAfspraakstadiumTonen)"></td></tr>
+                        <tr><td>MM Knop Tonen</td><td x-text="getBooleanText(client?.AgendaMMKnopTonen)"></td></tr>
+                        <tr><td>Locatieselectie Tonen</td><td x-text="getBooleanText(client?.AgendaLocatieselectieTonen)"></td></tr>
+                        <tr><td>Werktijden</td><td x-text="getBooleanText(client?.AgendaWerktijden)"></td></tr>
+                        <tr><td>Meer Info Tab</td><td x-text="getBooleanText(client?.MeerInfoTabTonen)"></td></tr>
+                        <tr><td>DOT Tab</td><td x-text="getBooleanText(client?.DOTTabTonen)"></td></tr>
+                        <tr><td>Recepten</td><td x-text="getBooleanText(client?.ReceptenTonen)"></td></tr>
+                    </tbody>
+                </table>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Eigenschap</th>
+                            <th>Waarde</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Niet Verzekerde Zorg Tab</td><td x-text="getBooleanText(client?.TabNietVerzekerdeZorgTonen)"></td></tr>
+                        <tr><td>Huidtherapie Tab</td><td x-text="getBooleanText(client?.TabHuidtherapieTonen)"></td></tr>
+                        <tr><td>GGZ Tab</td><td x-text="getBooleanText(client?.TabGGZTonen)"></td></tr>
+                        <tr><td>Foto Tab</td><td x-text="getBooleanText(client?.TabFotoTonen)"></td></tr>
+                        <tr><td>Dure Geneesmiddelen Tab</td><td x-text="getBooleanText(client?.TabDureGeneesmiddelenTonen)"></td></tr>
+                        <tr><td>Medicatieprofiel Tab</td><td x-text="getBooleanText(client?.TabMedicatieprofielTonen)"></td></tr>
+                        <tr><td>Vragenlijst Module</td><td x-text="getBooleanText(client?.ModuleVragenlijst)"></td></tr>
+                        <tr><td>ZIB Module</td><td x-text="getBooleanText(client?.ModuleZIB)"></td></tr>
+                        <tr><td>EDI Send Module</td><td x-text="getBooleanText(client?.ModuleEDISend)"></td></tr>
+                        <tr><td>EDI Receive Module</td><td x-text="getBooleanText(client?.ModuleEDIReceive)"></td></tr>
+                        <tr><td>Webcam Module</td><td x-text="getBooleanText(client?.ModuleWebcam)"></td></tr>
+                        <tr><td>Online Agenda Module</td><td x-text="getBooleanText(client?.ModuleOnlineAgenda)"></td></tr>
+                        <tr><td>Wijzigingsverzoek Module</td><td x-text="getBooleanText(client?.ModuleWijzigingsverzoek)"></td></tr>
+                        <tr><td>Notify Module</td><td x-text="getBooleanText(client?.ModuleNotify)"></td></tr>
+                        <tr><td>Pasfoto Via Webcam</td><td x-text="getBooleanText(client?.PasfotoViaWebcam)"></td></tr>
+                        <tr><td>Medicijnbundel Tonen</td><td x-text="getBooleanText(client?.MedicijnbundelTonen)"></td></tr>
+                        <tr><td>Pasfoto Tonen</td><td x-text="getBooleanText(client?.PasfotoTonen)"></td></tr>
+                        <tr><td>WIDS BVZ Controle Via WebService</td><td x-text="getBooleanText(client?.WIDSBVZControleViaWebService)"></td></tr>
+                        <tr><td>Export Patient</td><td x-text="getBooleanText(client?.ExportPatient)"></td></tr>
+                        <tr><td>Documentatietype Tonen</td><td x-text="getBooleanText(client?.DocumentatietypeTonen)"></td></tr>
+                        <tr><td>Facturen Op Papier In Batch</td><td x-text="getBooleanText(client?.FacturenOpPapierInBatch)"></td></tr>
+                        <tr><td>Popup Tonen</td><td x-text="getBooleanText(client?.PopupTonen)"></td></tr>
+                        <tr><td>Stickers Afdrukken</td><td x-text="getBooleanText(client?.StickersAfdrukken)"></td></tr>
+                        <tr><td>Verslag Rich Text</td><td x-text="getBooleanText(client?.VerslagRichText)"></td></tr>
+                        <tr><td>Integratie Web Count</td><td x-text="client?.IntegratieWebCount ?? 0"></td></tr>
+                        <tr><td>Integratie No Web Count</td><td x-text="client?.IntegratieNoWebCount ?? 0"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
