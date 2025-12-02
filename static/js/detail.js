@@ -11,9 +11,14 @@ function clientDetailApp() {
         },
         
         async loadClientData(id) {
-            const response = await fetch(`/statistics/${id}`);
-            this.client = await response.json();
-            this.loading = false;
+            try {
+                const response = await fetch(`/statistics/${id}`);
+                this.client = await response.json();
+            } catch (error) {
+                console.error('Error loading client data:', error);
+            } finally {
+                this.loading = false;
+            }
         },
         
         formatDateTime(dateTimeStr) {
@@ -29,7 +34,7 @@ function clientDetailApp() {
         },
         
         getBooleanClass(value) {
-            return value ? 'boolean-value boolean-true' : 'boolean-value boolean-false';
+            return value ? 'value-badge on' : 'value-badge off';
         },
         
         getBooleanText(value) {

@@ -1,18 +1,28 @@
-from fastapi import APIRouter, Request, Depends, Query
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Request, Query
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy.orm import Session
-from sqlalchemy import select, func
-from typing import Optional, Dict, Any, List
-
-from app.models.database import get_db
-from app.models.statistics import Statistics
+import pymysql
 
 # Create main router
 router = APIRouter()
 
 # Templates
 templates = Jinja2Templates(directory="templates")
+
+# Database configuration
+DB_CONFIG = {
+    "host": "localhost",
+    "port": 3306,
+    "user": "root",
+    "password": "DiSy",
+    "database": "disy_statistics"
+}
+
+
+def get_db_connection():
+    """Get a database connection"""
+    return pymysql.connect(**DB_CONFIG, cursorclass=pymysql.cursors.DictCursor)
+
 
 # Dashboard HTML routes
 
@@ -26,81 +36,114 @@ async def client_detail(request: Request):
     return templates.TemplateResponse("detail.html", {"request": request})
 
 
-# Api routes JSON
+# API routes
 
 @router.get("/statistics")
 async def get_statistics(
     page: int = Query(1, ge=1),
     limit: int = Query(50, ge=1, le=100),
-    klant: Optional[str] = Query(None),
-    sort_field: Optional[str] = Query("Statistics_datum_en_tijd"),
-    sort_direction: Optional[str] = Query("desc"),
-    db: Session = Depends(get_db)
+    sort_field: str = Query("Statistics_datum_en_tijd"),
+    sort_direction: str = Query("desc"),
+    klant: str = Query(None)
 ):
-    # Build query
-    stmt = select(Statistics)
+    """Get paginated statistics data"""
     
-    # Search filter
-    if klant:
-        stmt = stmt.where(Statistics.Klant.ilike(f"%{klant}%"))
+    # Whitelist of allowed sort fields to prevent SQL injection
+    allowed_sort_fields = [
+        "statistics_id", "Klant", "DatabaseVersie", "FrontendVersie",
+        "Statistics_datum_en_tijd", "BackendType", "UserCount",
+        "aantalArtsenMetRecenteBehandeling", "AccessVersion", "WindowsVersionDescription"
+    ]
     
-    # Apply sorting
-    if sort_field and hasattr(Statistics, sort_field):
-        column = getattr(Statistics, sort_field)
-        if sort_direction and sort_direction.lower() == 'desc':
-            stmt = stmt.order_by(column.desc())
-        else:
-            stmt = stmt.order_by(column.asc())
-    else:
-        # Default sorting
-        stmt = stmt.order_by(Statistics.Statistics_datum_en_tijd.desc())
+    if sort_field not in allowed_sort_fields:
+        sort_field = "Statistics_datum_en_tijd"
     
-    # Total count
-    count_stmt = select(func.count()).select_from(Statistics)
-    if klant:
-        count_stmt = count_stmt.where(Statistics.Klant.ilike(f"%{klant}%"))
-    total = db.execute(count_stmt).scalar() or 0
+    if sort_direction.lower() not in ["asc", "desc"]:
+        sort_direction = "desc"
     
-    # Apply pagination
     offset = (page - 1) * limit
-    stmt = stmt.offset(offset).limit(limit)
     
-    # Execute query and get results
-    result = db.execute(stmt)
-    statistics_list = result.scalars().all()
-    
-    # Convert to dictionaries
-    data = []
-    for stat in statistics_list:
-        data.append(stat.to_dict())
-    
-    return {
-        "data": data,
-        "total": total,
-        "page": page,
-        "limit": limit,
-        "pages": (total + limit - 1) // limit if total > 0 else 0,
-        "sort_field": sort_field,
-        "sort_direction": sort_direction
-    }
-
-
-@router.get("/statistics/{statistics_id}")
-async def get_statistics_by_id(
-    statistics_id: int,
-    db: Session = Depends(get_db)
-):
-    # Get the statistics record
-    stmt = select(Statistics).where(Statistics.statistics_id == statistics_id)
-    result = db.execute(stmt)
-    statistics = result.scalar_one_or_none()
-    
-    if statistics is None:
-        return {"error": "Statistics record not found"}
-    
-    # Return the statistics data directly
-    return statistics.to_dict()
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cursor:
+            # Build the WHERE clause
+            where_clause = ""
+            params = []
+            
+            if klant:
+                where_clause = "WHERE Klant LIKE %s"
+                params.append(f"%{klant}%")
+            
+            # Get total count
+            count_sql = f"SELECT COUNT(*) as total FROM tblStatistics {where_clause}"
+            cursor.execute(count_sql, params)
+            total = cursor.fetchone()["total"]
+            
+            # Get paginated data
+            data_sql = f"""
+                SELECT 
+                    statistics_id,
+                    aantalArtsenMetRecenteBehandeling,
+                    Klant,
+                    DatabaseVersie,
+                    FrontendVersie,
+                    AccessVersion,
+                    WindowsVersionDescription,
+                    UserCount,
+                    BackendType,
+                    Statistics_datum_en_tijd,
+                    IPAddress,
+                    SQLServerVersion,
+                    SpecialismeCount,
+                    VerwijzingCount365
+                FROM tblStatistics
+                {where_clause}
+                ORDER BY {sort_field} {sort_direction}
+                LIMIT %s OFFSET %s
+            """
+            params.extend([limit, offset])
+            cursor.execute(data_sql, params)
+            rows = cursor.fetchall()
+            
+            # Convert datetime objects to strings
+            for row in rows:
+                if row.get("Statistics_datum_en_tijd"):
+                    row["Statistics_datum_en_tijd"] = row["Statistics_datum_en_tijd"].isoformat()
+            
+            pages = (total + limit - 1) // limit  # Ceiling division
+            
+            return {
+                "data": rows,
+                "total": total,
+                "page": page,
+                "limit": limit,
+                "pages": pages
+            }
+    finally:
+        conn.close()
 
 
 # Export the router
 api_router = router
+
+
+@router.get("/statistics/{id}")
+async def get_statistic_by_id(id: int):
+    """Get a single statistic record by ID"""
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cursor:
+            sql = "SELECT * FROM tblStatistics WHERE statistics_id = %s"
+            cursor.execute(sql, [id])
+            row = cursor.fetchone()
+            
+            if row is None:
+                return JSONResponse(status_code=404, content={"error": "Record not found"})
+            
+            # Convert datetime objects to strings
+            if row.get("Statistics_datum_en_tijd"):
+                row["Statistics_datum_en_tijd"] = row["Statistics_datum_en_tijd"].isoformat()
+            
+            return row
+    finally:
+        conn.close()

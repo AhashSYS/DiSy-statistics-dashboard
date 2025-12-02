@@ -3,103 +3,252 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DiSy Analytics</title>
+    <title>DiSy Dashboard</title>
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    <script src="/static/js/dashboard.js?v=6"></script>
-    <link rel="stylesheet" href="/static/css/dashboard.css?v=3">
+    <script src="/static/js/dashboard.js?v=11"></script>
+    <link rel="stylesheet" href="/static/css/dashboard.css?v=11">
 </head>
 
 <body>
 
-    <main x-data="dashboardApp()" x-init="init()">
-        <section class="search-section">
-            <h2>Zoeken</h2>
-            <div class="search-container">
-                <input type="text" class="search-input" placeholder="Zoek naar klanten..." x-model="searchTerm" @input="onSearchInput()">
-                <button @click="clearSearch()" class="clear-search-btn" x-show="searchTerm.length > 0">
-                    Wissen
+    <div x-data="dashboardApp()" x-init="init()" class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <img src="/static/img/sys-logo.png" alt="SYS Logo">
+                </div>
+                <span class="logo-text">DiSy Dashboard</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item active">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
+                    </svg>
+                    <span>Statistieken</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="update-info">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <span x-text="lastUpdate || 'Laden...'"></span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Dashboard Overzicht</h1>
+                    <p class="subtitle">Statistieken en logging</p>
+                </div>
+                <div class="top-bar-actions">
+                    <div class="search-box">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                        </svg>
+                        <input type="text" placeholder="Zoek klanten..." x-model="searchTerm" @input="onSearchInput()">
+                        <button class="clear-btn" x-show="searchTerm.length > 0" @click="clearSearch()">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="refresh-btn" @click="refreshData()" :class="{ 'loading': isLoading }">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Filter Status -->
+            <div class="filter-status" x-show="filters.klant">
+                <div class="filter-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
+                    </svg>
+                    <span>Filter actief: "<span x-text="filters.klant"></span>"</span>
+                    <span class="result-count">(<span x-text="pagination.total"></span> resultaten)</span>
+                </div>
+                <button class="clear-filter-btn" @click="clearSearch()">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                    Filter wissen
                 </button>
             </div>
-            <div x-show="filters.klant" class="search-status">
-                <small>Gefilterd op: "<span x-text="filters.klant"></span>" - <span x-text="pagination.total"></span> resultaten</small>
-            </div>
-        </section>
 
-        <section class="table-section">
-            <table>
-                <thead>
-                    <tr>
-                        <th class="sortable" @click="sortBy('Klant')">
-                            Klantnaam
-                            <span class="sort-arrows">
-                                <span class="sort-arrow up" :class="{ active: sorting.field === 'Klant' && sorting.direction === 'asc' }">^</span>
-                                <span class="sort-arrow down" :class="{ active: sorting.field === 'Klant' && sorting.direction === 'desc' }">v</span>
-                            </span>
-                        </th>
-                        <th class="sortable" @click="sortBy('DatabaseVersie')">
-                            Database Versie
-                            <span class="sort-arrows">
-                                <span class="sort-arrow up" :class="{ active: sorting.field === 'DatabaseVersie' && sorting.direction === 'asc' }">^</span>
-                                <span class="sort-arrow down" :class="{ active: sorting.field === 'DatabaseVersie' && sorting.direction === 'desc' }">v</span>
-                            </span>
-                        </th>
-                        <th class="sortable" @click="sortBy('FrontendVersie')">
-                            Frontend Versie
-                            <span class="sort-arrows">
-                                <span class="sort-arrow up" :class="{ active: sorting.field === 'FrontendVersie' && sorting.direction === 'asc' }">^</span>
-                                <span class="sort-arrow down" :class="{ active: sorting.field === 'FrontendVersie' && sorting.direction === 'desc' }">v</span>
-                            </span>
-                        </th>
-                        <th class="sortable" @click="sortBy('Statistics_datum_en_tijd')">
-                            Laatst Bijgewerkt
-                            <span class="sort-arrows">
-                                <span class="sort-arrow up" :class="{ active: sorting.field === 'Statistics_datum_en_tijd' && sorting.direction === 'asc' }">^</span>
-                                <span class="sort-arrow down" :class="{ active: sorting.field === 'Statistics_datum_en_tijd' && sorting.direction === 'desc' }">v</span>
-                            </span>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <template x-for="stat in statistics" :key="stat.statistics_id">
-                        <tr class="clickable-row">
-                            <td>
-                                <a :href="'/client?id=' + stat.statistics_id" class="client-detail-link" :title="'Klik om details te bekijken van ' + (stat.Klant || 'N/A')">
-                                    <span class="client-name" x-text="stat.Klant || 'N/A'"></span>
-                                </a>
-                            </td>
-                            <td>
-                                <a :href="'/client?id=' + stat.statistics_id" class="client-detail-link">
-                                    <span class="database-version" x-text="'v' + (stat.DatabaseVersie || 'N/A')"></span>
-                                </a>
-                            </td>
-                            <td>
-                                <a :href="'/client?id=' + stat.statistics_id" class="client-detail-link">
-                                    <span class="frontend-version" x-text="'v' + (stat.FrontendVersie || 'N/A')"></span>
-                                </a>
-                            </td>
-                            <td>
-                                <a :href="'/client?id=' + stat.statistics_id" class="client-detail-link">
-                                    <span class="last-updated" x-text="formatDateTime(stat.Statistics_datum_en_tijd)"></span>
-                                </a>
-                            </td>
-                        </tr>
-                    </template>
-                    <tr x-show="statistics.length === 0">
-                        <td colspan="5" class="empty">
-                            <h3>Geen data beschikbaar</h3>
-                            <p>Controleer de database verbinding of ververs de pagina.</p>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <!-- Data Table Card -->
+            <section class="table-card">
+                <div class="table-header">
+                    <h2>Klanten Overzicht</h2>
+                    <div class="table-info">
+                        <span x-text="'Toont ' + statistics.length + ' van ' + pagination.total + ' klanten'"></span>
+                    </div>
+                </div>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="sortable" @click="sortBy('Klant')">
+                                    <div class="th-content">
+                                        <span>Klantnaam</span>
+                                        <span class="sort-icon" :class="{ 'active': sorting.field === 'Klant', 'desc': sorting.field === 'Klant' && sorting.direction === 'desc' }">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </th>
+                                <th class="sortable" @click="sortBy('DatabaseVersie')">
+                                    <div class="th-content">
+                                        <span>DB Versie</span>
+                                        <span class="sort-icon" :class="{ 'active': sorting.field === 'DatabaseVersie', 'desc': sorting.field === 'DatabaseVersie' && sorting.direction === 'desc' }">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </th>
+                                <th class="sortable" @click="sortBy('FrontendVersie')">
+                                    <div class="th-content">
+                                        <span>Frontend</span>
+                                        <span class="sort-icon" :class="{ 'active': sorting.field === 'FrontendVersie', 'desc': sorting.field === 'FrontendVersie' && sorting.direction === 'desc' }">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </th>
+                                <th class="sortable hide-mobile" @click="sortBy('UserCount')">
+                                    <div class="th-content">
+                                        <span>Gebruikers</span>
+                                        <span class="sort-icon" :class="{ 'active': sorting.field === 'UserCount', 'desc': sorting.field === 'UserCount' && sorting.direction === 'desc' }">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </th>
+                                <th class="sortable" @click="sortBy('AccessVersion')">
+                                    <div class="th-content">
+                                        <span>Access Versie</span>
+                                        <span class="sort-icon" :class="{ 'active': sorting.field === 'AccessVersion', 'desc': sorting.field === 'AccessVersion' && sorting.direction === 'desc' }">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </th>
+                                <th class="action-col">Actie</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="stat in statistics" :key="stat.statistics_id">
+                                <tr class="data-row" @click="window.location.href='/client?id=' + stat.statistics_id">
+                                    <td>
+                                        <div class="client-info">
+                                            <div class="client-avatar" :style="'background-color:' + getAvatarColor(stat.Klant)">
+                                                <span x-text="getInitials(stat.Klant)"></span>
+                                            </div>
+                                            <div class="client-details">
+                                                <span class="client-name" x-text="stat.Klant || 'Onbekend'"></span>
+                                                <span class="client-ip" x-text="stat.IPAddress || ''"></span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="version-badge db" x-text="'v' + (stat.DatabaseVersie || 'N/A')"></span>
+                                    </td>
+                                    <td>
+                                        <span class="version-badge frontend" x-text="'v' + (stat.FrontendVersie || 'N/A')"></span>
+                                    </td>
+                                    <td class="hide-mobile">
+                                        <span class="user-count" x-text="stat.UserCount || 0"></span>
+                                    </td>
+                                    <td>
+                                        <span class="version-badge access" x-text="stat.AccessVersion || 'N/A'"></span>
+                                    </td>
+                                    <td class="action-col">
+                                        <a :href="'/client?id=' + stat.statistics_id" class="view-btn" @click.stop>
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                            </svg>
+                                            Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            </template>
+                            <tr x-show="statistics.length === 0 && !isLoading">
+                                <td colspan="6" class="empty-state">
+                                    <div class="empty-content">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+                                        </svg>
+                                        <h3>Geen klanten gevonden</h3>
+                                        <p>Pas je zoekopdracht aan of ververs de pagina.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr x-show="isLoading">
+                                <td colspan="6" class="loading-state">
+                                    <div class="loading-spinner"></div>
+                                    <span>Laden...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 
-            <nav class="pagination">
-                <button @click="previousPage()" :disabled="pagination.page <= 1">Vorige</button>
-                <span>Pagina <span x-text="pagination.page"></span> van <span x-text="pagination.pages"></span></span>
-                <button @click="nextPage()" :disabled="pagination.page >= pagination.pages">Volgende</button>
-            </nav>
-        </section>
-    </main>
+                <!-- Pagination -->
+                <div class="table-footer">
+                    <div class="pagination-info">
+                        <span>Pagina <strong x-text="pagination.page"></strong> van <strong x-text="pagination.pages"></strong></span>
+                    </div>
+                    <div class="pagination-controls">
+                        <button class="pagination-btn" @click="goToPage(1)" :disabled="pagination.page <= 1" title="Eerste pagina">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m18.75 4.5-7.5 7.5 7.5 7.5m-6-15L5.25 12l7.5 7.5" />
+                            </svg>
+                        </button>
+                        <button class="pagination-btn" @click="previousPage()" :disabled="pagination.page <= 1" title="Vorige pagina">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                            </svg>
+                        </button>
+                        <div class="page-numbers">
+                            <template x-for="page in getVisiblePages()" :key="page">
+                                <button 
+                                    class="page-number" 
+                                    :class="{ 'active': page === pagination.page, 'dots': page === '...' }"
+                                    @click="page !== '...' && goToPage(page)"
+                                    :disabled="page === '...'"
+                                    x-text="page">
+                                </button>
+                            </template>
+                        </div>
+                        <button class="pagination-btn" @click="nextPage()" :disabled="pagination.page >= pagination.pages" title="Volgende pagina">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </button>
+                        <button class="pagination-btn" @click="goToPage(pagination.pages)" :disabled="pagination.page >= pagination.pages" title="Laatste pagina">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m5.25 4.5 7.5 7.5-7.5 7.5m6-15 7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
 
 </body>
 </html>
